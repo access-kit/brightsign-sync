@@ -353,6 +353,12 @@ function setupUDP()
     m.udpSocket.joinMulticastGroup("239.192.2.0")
     m.udpSocket.joinMulticastGroup("239.192.2."+m.config.syncGroup.toStr())
   end if
+
+  if ParseJSON(readasciifile("extra_followers.json")) <> invalid then
+    m.extra_followers = ParseJSON(readasciifile("extra_followers.json"))
+  else
+    m.extra_followers = []
+  end if
 end function
 
 function setupVideoWindow()
@@ -835,6 +841,10 @@ function transportMachine()
   else if m.transportState = "starting" then
     if m.config.syncMode = "leader" then 
       m.udpSocket.sendTo("239.192.2."+m.config.syncGroup.toStr(), 9500, "start")
+
+      for each follower in m.extra_followers
+        m.udpSocket.sendTo(follower, 9500, "start")
+      end for
     end if
     if m.video.getPlaybackPosition() <> 0 
       print "Seeking to beginning which would cause delay"
