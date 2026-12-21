@@ -28,6 +28,7 @@ jobs:
           # List of excluded files / directories
           exclusions: |
             deploy*
+            tests/*
             configScripts*
             *.git*
             ak.features.json
