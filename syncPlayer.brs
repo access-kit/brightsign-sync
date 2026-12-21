@@ -1003,6 +1003,18 @@ function configPoller()
           if msg <> invalid
             if msg.getResponseCode() = 200 then
               data = ParseJSON(msg.getString())
+              if type(data) <> "roAssociativeArray" then
+                m.configPollingState = "waitingToPoll"
+                return invalid
+              end if
+              if data.doesExist("volume") then
+                data.volume = audioNumber("volume", data.volume)
+                if data.volume = invalid then data.volume = m.config.volume
+              end if
+              if data.doesExist("quietMode") then
+                data.quietMode = audioNumber("quietMode", data.quietMode)
+                if data.quietMode = invalid then data.quietMode = m.config.quietMode
+              end if
               data.reset()
               while data.isNext()
                 key = data.next()
