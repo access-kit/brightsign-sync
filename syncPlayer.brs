@@ -319,7 +319,7 @@ function loadVideoFile()
 
     ' Update the server with the newly determined timestamp
     print "Updating duration on server..."
-    m.apiRequest.setUrl(m.apiEndpoint.+"/duration")
+    m.apiRequest.setUrl(m.apiEndpoint+"/duration")
     updateDurationData = "password="+m.password+"&"
     durationWithDelay = m.duration
     if m.config.syncMode = "leader" or m.config.syncMode = "follower" then 
