@@ -257,7 +257,18 @@ sub configureAudioOutputs(player, settings)
   end if
 
   outputNames = settings.output
-  if type(outputNames) <> "roArray" then outputNames = [outputNames]
+  ' Only an explicit list opts into multi-connector routing.
+  if type(outputNames) = "String" or type(outputNames) = "roString" then
+    player.audio = CreateObject("roAudioOutput", outputNames)
+    if player.audio = invalid then return
+    if mode = "compressed" then
+      player.video.SetCompressedAudioOutputs(player.audio)
+    else
+      player.video.SetPcmAudioOutputs(player.audio)
+    end if
+    return
+  end if
+  if type(outputNames) <> "roArray" then return
   if outputNames.count() = 0 then return
 
   outputs = []
