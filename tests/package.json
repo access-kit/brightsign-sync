@@ -1,0 +1,6 @@
+{
+  "name": "player-host-tests", "private": true, "scripts": {"test":"node run.cjs"},
+  "dependencies": {
+    "brs": "0.45.0"
+  }
+}

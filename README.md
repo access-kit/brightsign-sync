@@ -49,3 +49,25 @@ Additionally, there is a file called `ak.features.json` which should be updated 
 or 
 
 `ssh -oHostKeyAlgorithms=+ssh-rsa brightsign@ip`
+
+## Local player regression tests
+
+On macOS or Linux using Node 20, run from the repository root:
+
+    npm ci --prefix tests --ignore-scripts
+    npm test --prefix tests
+
+The lockfile pins brs 0.45.0. The default test parses syncPlayer.brs and
+runs its command, conversion, poll and routing routines. To check a single
+change against a separate source file, use for example:
+
+    npm test --prefix tests -- commands /path/to/syncPlayer.brs
+
+The other profiles are poll (also runs commands), routing and parse.
+Individual profiles only cover the selected routines. Run the default test
+before packaging an integrated build.
+
+The host lacks some device APIs. Tests use Split for Tokenize, a for-each
+loop for dictionary enumeration, in-memory writes and mocks for networking,
+video and audio connectors. No player connection is made. Confirm boot,
+reboot persistence, playback, timing and physical outputs on a spare unit.
