@@ -751,19 +751,30 @@ function handleUDP()
   end if
 end function
 
+function audioNumber(key, value)
+  kind = type(value)
+  if kind = "String" or kind = "roString" then
+    pattern = CreateObject("roRegex", "^[ ]*[+]?([0-9]+([.][0-9]*)?|[.][0-9]+)[ ]*$", "")
+    if not pattern.isMatch(value) then return invalid
+    value = val(value)
+  else if kind <> "Integer" and kind <> "Float" and kind <> "Double" and kind <> "roInt" and kind <> "roInteger" and kind <> "roFloat" and kind <> "roDouble" then
+    return invalid
+  end if
+  if value < 0 then return invalid
+  if key = "volume" then
+    if value > 100 then return invalid
+    return cint(value)
+  end if
+  if value > 1 then return invalid
+  return value * 1.0
+end function
+
 function updateConfig(key, value)
   print "Received a new key:", key
   print "Received a new value:", value
-  
-  ' Normalize volume type to avoid string/integer mismatch
   if key = "volume" or key = "quietMode" then
-    if type(value) = "roString" or type(value) = "String" then
-      value = val(value)
-    end if
-
-    if key = "volume" then
-      value = cint(value)
-    end if
+    value = audioNumber(key, value)
+    if value = invalid then return false
   end if
   m.config.addReplace(key,value)
   json = FormatJSON(m.config)
