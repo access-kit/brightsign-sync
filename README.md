@@ -9,6 +9,22 @@ Library for synchronizing BrightSign to a web server with [AccessKit](accesskit.
 - Synchronize BrightSigns for multi-channel video displays
 - Synchronize accompanying captions and audio to mobile devices with BrightSigns
 
+## Audio outputs
+
+To play the same stereo audio through the 3.5 mm analog jack and HDMI, put an
+`audio.json` file alongside `autorun.brs` on the player and restart it.
+
+```json
+{
+  "mode": "pcm",
+  "output": ["analog", "hdmi"]
+}
+```
+
+For a single output, use a connector name such as `"output": "hdmi"`.
+Omit `audio.json` to use the player's default routing. Use `"mode": "compressed"`
+for bitstream passthrough to compatible digital outputs, such as HDMI or S/PDIF.
+
 ## Releasing
 
 Update the version in `ak.version.json` so the package versions of players can be tracked.

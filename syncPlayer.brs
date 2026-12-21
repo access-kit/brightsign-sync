@@ -221,18 +221,7 @@ function createSyncPlayer(_config as Object) as Object
   player.video.setPort(player.videoPort)
   player.video.setViewMode(0) 
   player.video.setVolume(cint(player.config.volume*player.config.quietMode)) ' see config stuff in master from zachpoff
-  if ParseJSON(readasciifile("audio.json")) <> invalid then 
-    audioSettings = ParseJSON(ReadAsciiFile("audio.json"))
-    player.audio = CreateObject("roAudioOutput", audioSettings.output)
-     
-    if audioSettings.mode = "compressed" then ' use mode: compressed and output: spdif for optical ac3 
-      player.video.setCompressedAudioOutputs(player.audio)
-    else
-      player.video.SetPcmAudioOutputs(player.audio)
-    end if
-  else 
-  end if
-
+  configureAudioOutputs(player, ParseJSON(ReadAsciiFile("audio.json")))
 
   ' Load the currently selected video and report its duration
   player.loadVideoFile()
@@ -256,6 +245,57 @@ function createSyncPlayer(_config as Object) as Object
   
   return player
 end function
+
+sub configureAudioOutputs(player, settings)
+  if type(settings) <> "roAssociativeArray" then return
+
+  mode = settings.mode
+  if mode = invalid then mode = "pcm"
+  if type(mode) <> "String" and type(mode) <> "roString" then
+    print "audio.json: expected a string for mode"
+    return
+  end if
+
+  outputNames = settings.output
+  ' Only an explicit list opts into multi-connector routing.
+  if type(outputNames) = "String" or type(outputNames) = "roString" then
+    player.audio = CreateObject("roAudioOutput", outputNames)
+    if player.audio = invalid then return
+    if mode = "compressed" then
+      player.video.SetCompressedAudioOutputs(player.audio)
+    else
+      player.video.SetPcmAudioOutputs(player.audio)
+    end if
+    return
+  end if
+  if type(outputNames) <> "roArray" then return
+  if outputNames.count() = 0 then return
+
+  outputs = []
+  for each outputName in outputNames
+    if type(outputName) <> "String" and type(outputName) <> "roString" then
+      print "audio.json: expected an output name for each connector"
+      return
+    end if
+    output = CreateObject("roAudioOutput", outputName)
+    if output = invalid then
+      print "audio.json: could not open output "; outputName
+      return
+    end if
+    outputs.push(output)
+  end for
+
+  if mode = "compressed" then
+    applied = player.video.SetCompressedAudioOutputs(outputs)
+  else
+    applied = player.video.SetPcmAudioOutputs(outputs)
+  end if
+  if applied then
+    player.audio = outputs
+  else
+    print "audio.json: the player rejected the requested audio outputs"
+  end if
+end sub
 
 function consume()
 end function
